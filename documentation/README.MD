@@ -7,6 +7,7 @@ These mappings should be configurable to allow future expansion.
 - **Mode 0:** Sound Effects & Mode Selection (GeneralMode.h) - **Green**
 - **Mode 1:** Timer (TimerMode.h) - **Blue**
 - **Mode 2:** Stopwatch (StopwatchMode.h) - **Cyan**
+- **Mode 3:** SimonSaid (SimonSaidMode.h) - **Purple**
 - **Mode 4:** Setup (SetupMode.h) - **Amber**
 
 ---
@@ -34,10 +35,10 @@ These mappings should be configurable to allow future expansion.
 **Focus:** WiFi management and configuration interface.
 
 ### Web Server
-- [ ] **Connection Logic:** If WiFi connection fails, create an Access Point (AP) after 5 seconds.
-- [ ] **Status Page:** Create a status page that shows the device functionality and status.
-- [ ] **Configuration:**
-    - [ ] Add ability to input or delete SSID and passwords.
+- [x] **Connection Logic:** If WiFi connection fails, create an Access Point (AP) after 5 seconds.
+- [x] **Status Page:** Create a status page that shows the device functionality and status.
+- [x] **Configuration:**
+    - [x] Add ability to input or delete SSID and passwords.
     - [ ] Add ability to map modes.
 
 ---

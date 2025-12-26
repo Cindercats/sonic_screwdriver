@@ -7,6 +7,7 @@ Welcome, Time Lord! This guide will help you operate your very own Sonic Screwdr
 1.  **Power On:** Connect your Sonic Screwdriver to a power source.
 2.  **Initial Flash:** Upon booting, the LED tip will flash **Green** to indicate it is ready in **Mode 0**.
 3.  **Emergency Reset:** To wipe internal settings, hold **Pin 0** while powering on until the LED turns Red.
+4.  **Panic Reboot:** If the device becomes unresponsive, hold **Pin 0** and **Pin 4** simultaneously for 5 seconds to force a restart.
 
 ## Basic Operation
 
@@ -21,7 +22,7 @@ The device always starts in **Mode 0**. This mode is for generating classic soni
 2.  **Select Mode:** Tap a pin to select:
     *   **Pin 1:** Timer Mode (Blue)
     *   **Pin 2:** Stopwatch Mode (Cyan)
-    *   **Pin 3:** General Mode (Green)
+    *   **Pin 3:** Simon Says Mode (White)
     *   **Pin 4:** Setup Mode (Amber)
 3.  **Confirm:** The LED will flash the new mode's color twice.
 
@@ -56,5 +57,34 @@ A **long press on Pin 0** from any mode will return the device to **Mode 0**. Th
 ### Mode 2: Stopwatch (Cyan)
 *   *Functionality currently in development.*
 
+### Mode 3: Simon Says (White)
+Test your memory with a sequence of lights and sounds.
+
+*   **Game Selection (Menu):**
+    *   **Pin 1:** Simple Mode (Standard sequence).
+    *   **Pin 2:** Duration Mode (Includes long and short notes).
+    *   **Pin 3:** Complex Mode (Random patterns every round).
+*   **Gameplay:**
+    *   Watch the pattern of lights and sounds.
+    *   Repeat the pattern using **Pins 1-4**.
+    *   **Pin 1:** Red / Low
+    *   **Pin 2:** Green / Mid
+    *   **Pin 3:** Blue / High
+    *   **Pin 4:** Yellow / Very High
+*   **Failure:** Incorrect input results in a "fart" noise and returns to the menu.
+
 ### Mode 4: Setup (Amber)
 *   *Functionality currently in development.*
+
+## WiFi & Configuration
+
+The Sonic Screwdriver hosts a web interface for status monitoring and configuration.
+
+1.  **Connect:** If no WiFi is configured, connect to the Access Point named **"Sonic-Setup"**.
+2.  **Access:** Open a browser and navigate to `http://192.168.4.1`.
+3.  **Configure:** Enter your local WiFi SSID and Password to connect the device to your network.
+4.  **Status:** View real-time sensor data and current mode information.
+
+*Note: To reset WiFi credentials, perform an Emergency Reset (Hold Pin 0 during boot).*
+
+All code can be found at https://github.com/Cindercats/sonic_screwdriver

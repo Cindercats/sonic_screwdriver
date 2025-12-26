@@ -8,12 +8,14 @@
 #include <ESPAsyncWebServer.h>
 #include <Preferences.h>
 #include <esp_wifi.h>
+#include <esp_task_wdt.h>
 
 // Include Modes
 #include "modes/GeneralMode.h"
 #include "modes/TimerMode.h"
 #include "modes/StopwatchMode.h"
 #include "modes/SetupMode.h"
+#include "modes/SimonMode.h"
 
 // ==========================================
 // Globals & Objects
@@ -41,6 +43,7 @@ GeneralMode generalMode;
 TimerMode timerMode;
 StopwatchMode stopwatchMode;
 SetupMode setupMode;
+SimonMode simonMode;
 
 Mode* currentMode = &generalMode;
 bool inModeSelect = false;
@@ -145,7 +148,7 @@ void setupWiFi() {
         Serial.print("Connecting to WiFi");
         unsigned long start = millis();
         WiFi.setTxPower(WIFI_POWER_19_5dBm);
-        while (WiFi.status() != WL_CONNECTED && millis() - start < 10000) {
+        while (WiFi.status() != WL_CONNECTED && millis() - start < 5000) {
             delay(500);
             Serial.print(".");
         }
@@ -268,8 +271,8 @@ void setup() {
 
     // 4. Setup WiFi / AP (Start after checks to ensure visibility)
     // DEBUG: BLUE = WiFi Setup
-    // internalLED.fill(internalLED.Color(0, 0, 255)); internalLED.show();
-    // setupWiFi(); // DISABLED FOR NOW
+    internalLED.fill(internalLED.Color(0, 0, 255)); internalLED.show();
+    setupWiFi();
 
     Serial.println("=== Startup Checks Complete ===");
     Serial.println("Starting Touch Sensor Monitor Loop...");
@@ -280,11 +283,42 @@ void setup() {
     externalLED.show();
     delay(500); // Pulse
     externalLED.clear(); externalLED.show();
+
+    // 5. Watchdog Timer Setup (8 seconds)
+    // Ensures device resets if loop hangs for >8s
+    esp_task_wdt_init(8, true);
+    esp_task_wdt_add(NULL);
 }
 
 void loop() {
     // Update Touch States
     btn1.update(); btn2.update(); btn3.update(); btn4.update(); btn5.update();
+
+    // Feed the watchdog
+    esp_task_wdt_reset();
+
+    // --- Panic Reset Logic (Hold Pin 0 + Pin 4 for 5s) ---
+    // Allows rebooting via touch if logic gets stuck
+    static unsigned long panicStart = 0;
+    if (btn1.isPressed && btn5.isPressed) {
+        if (panicStart == 0) panicStart = millis();
+        
+        // Flash White warning after 2 seconds
+        if (millis() - panicStart > 2000) {
+             externalLED.fill(externalLED.Color(50, 50, 50));
+             externalLED.show();
+        }
+
+        if (millis() - panicStart > 5000) {
+            Serial.println("Panic Reset Triggered!");
+            externalLED.fill(externalLED.Color(255, 255, 255));
+            externalLED.show();
+            delay(100);
+            ESP.restart();
+        }
+    } else {
+        panicStart = 0;
+    }
 
     // --- Global Mode Switching Logic (Pin 0) ---
     if (btn1.isLongPressed && !btn1LongPressHandled) {
@@ -353,9 +387,9 @@ void loop() {
             nextMode = &setupMode; // Mode 4
             flashColor = externalLED.Color(255, 191, 0); // Amber
         } else if (btn4.isSingleTap) { // Pin 3
-            // No map -> Mode 0
-            nextMode = &generalMode;
-            flashColor = externalLED.Color(0, 255, 0); // Green
+            // Pin 3 -> Simon Mode
+            nextMode = &simonMode;
+            flashColor = externalLED.Color(255, 255, 255); // White
         }
 
         if (nextMode != nullptr) {
